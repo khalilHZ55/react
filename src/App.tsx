@@ -1,6 +1,8 @@
 import { DataTable } from "./components/DataTable";
 import type { Columna } from "./types/DataTableTypes";
 import { calcularDiferenciaDias } from "./utils/dateUtils";
+import "./App.css";
+import { useMemo, useState } from "react";
 
 interface Estudiante {
   id: string;
@@ -20,21 +22,58 @@ const columnas: Columna<Estudiante>[] = [
 ];
 
 function App() {
+  const [fechaInicio, setFechaInicio] = useState("2024-01-01");
+  const [fechaFin, setFechaFin] = useState("2024-01-10");
+
+  const dias = useMemo(() => {
+    const d1 = new Date(fechaInicio);
+    const d2 = new Date(fechaFin);
+
+    if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) {
+      return null;
+    }
+
+    return calcularDiferenciaDias(d1, d2);
+  }, [fechaInicio, fechaFin]);
+
   return (
-    <div>
-      <h1>Tabla de estudiantes</h1>
+    <div className="page">
+      <div className="card">
+        <div className="header">
+          <div>
+            <h1 className="title">Tabla de estudiantes</h1>
+            <p className="muted">
+              Diferencia de días: {dias === null ? "—" : dias}
+            </p>
+          </div>
+        </div>
 
-      <DataTable
-        datos={estudiantes}
-        columnas={columnas}
-      />
+        <div className="dateBox" role="group" aria-label="Calculadora de diferencia de días">
+          <label className="field">
+            <span className="label">Fecha inicio</span>
+            <input
+              className="input"
+              type="date"
+              value={fechaInicio}
+              onChange={(e) => setFechaInicio(e.target.value)}
+            />
+          </label>
 
+          <label className="field">
+            <span className="label">Fecha fin</span>
+            <input
+              className="input"
+              type="date"
+              value={fechaFin}
+              onChange={(e) => setFechaFin(e.target.value)}
+            />
+          </label>
+        </div>
+
+        <DataTable datos={estudiantes} columnas={columnas} />
+      </div>
     </div>
   );
 }
-
-const dias = calcularDiferenciaDias(new Date("2024-01-01"), new Date("2024-01-10"));
-
-<p>Diferencia de días: {dias}</p>
 
 export default App;
